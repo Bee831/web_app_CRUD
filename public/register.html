@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+</head>
+<body>
+  <h1>Register</h1>
+
+  <form action="/api/register" method="POST">
+    <label>
+      Username
+      <input type="text" name="username" required minlength="3" autocomplete="username">
+    </label>
+    <br>
+    <label>
+      Password
+      <input type="password" name="password" required autocomplete="new-password">
+    </label>
+    <br>
+    <button type="submit">Create account</button>
+  </form>
+
+  <p>Already registered? <a href="/login.html">Log in</a></p>
+</body>
+</html>

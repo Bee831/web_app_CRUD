@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+</head>
+<body>
+  <h1>Dashboard</h1>
+  <p id="status">Loading...</p>
+
+  <form action="/api/logout" method="POST">
+    <button type="submit">Log out</button>
+  </form>
+
+  <script>
+    fetch('/api/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.loggedIn) {
+          window.location.href = '/login.html';
+          return;
+        }
+        document.getElementById('status').textContent =
+          'You are logged in as ' + data.username;
+      })
+      .catch(() => {
+        window.location.href = '/login.html';
+      });
+  </script>
+</body>
+</html>
