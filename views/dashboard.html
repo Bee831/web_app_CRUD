@@ -6,11 +6,29 @@
 </head>
 <body>
   <h1>Dashboard</h1>
+
   <p id="status">Loading...</p>
+
+  <p>
+    <a href="/leaderboard">Leaderboard</a>
+  </p>
 
   <form action="/api/logout" method="POST">
     <button type="submit">Log out</button>
   </form>
+
+  <hr>
+
+  <h2>Create a post</h2>
+  <form id="createForm">
+    <textarea id="createContent" rows="4" cols="60" required></textarea><br>
+    <button type="submit">Post</button>
+  </form>
+
+  <hr>
+
+  <h2>All posts</h2>
+  <div id="posts">Loading...</div>
 
   <script>
     fetch('/api/me')
@@ -26,6 +44,220 @@
       .catch(() => {
         window.location.href = '/login.html';
       });
+
+    const postsEl = document.getElementById('posts');
+    const createForm = document.getElementById('createForm');
+    const createContent = document.getElementById('createContent');
+
+    createForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: createContent.value })
+      });
+      if (res.ok) {
+        createContent.value = '';
+        loadPosts();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || 'Could not create post');
+      }
+    });
+
+    async function loadPosts() {
+      const res = await fetch('/api/posts');
+      if (!res.ok) {
+        if (res.status === 401) window.location.href = '/login.html';
+        return;
+      }
+      const posts = await res.json();
+      postsEl.innerHTML = '';
+
+      if (posts.length === 0) {
+        postsEl.textContent = 'No posts yet.';
+        return;
+      }
+
+      posts.forEach((p) => postsEl.appendChild(renderPost(p)));
+    }
+
+    function renderPost(p) {
+      const wrapper = document.createElement('div');
+
+      // Author line
+      const authorP = document.createElement('p');
+      const authorStrong = document.createElement('strong');
+      authorStrong.textContent = p.authorName;
+      authorP.appendChild(authorStrong);
+      authorP.appendChild(
+        document.createTextNode(' - ' + new Date(p.createdAt).toLocaleString())
+      );
+      wrapper.appendChild(authorP);
+
+      const contentP = document.createElement('p');
+      contentP.textContent = p.content;
+      wrapper.appendChild(contentP);
+
+      if (p.isAuthor) {
+        const editForm = document.createElement('form');
+        editForm.hidden = true;
+
+        const editTextarea = document.createElement('textarea');
+        editTextarea.rows = 4;
+        editTextarea.cols = 60;
+        editTextarea.value = p.content;
+        editForm.appendChild(editTextarea);
+        editForm.appendChild(document.createElement('br'));
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.textContent = 'Save';
+        editForm.appendChild(saveBtn);
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'Cancel';
+        editForm.appendChild(cancelBtn);
+
+        editForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const res = await fetch('/api/posts/' + p.id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: editTextarea.value })
+          });
+          if (res.ok) {
+            loadPosts();
+          } else {
+            const err = await res.json().catch(() => ({}));
+            alert(err.error || 'Could not save');
+          }
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = 'Edit';
+        editBtn.addEventListener('click', () => {
+          editForm.hidden = false;
+          contentP.hidden = true;
+        });
+
+        cancelBtn.addEventListener('click', () => {
+          editForm.hidden = true;
+          contentP.hidden = false;
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.textContent = 'Delete post';
+        deleteBtn.addEventListener('click', async () => {
+          if (!confirm('Delete this post? This cannot be undone.')) return;
+          const res = await fetch('/api/posts/' + p.id, { method: 'DELETE' });
+          if (res.ok) {
+            loadPosts();
+          } else {
+            const err = await res.json().catch(() => ({}));
+            alert(err.error || 'Could not delete post');
+          }
+        });
+
+        wrapper.appendChild(editBtn);
+        wrapper.appendChild(deleteBtn);
+        wrapper.appendChild(editForm);
+      }
+
+      // Upvote button
+      const upvoteBtn = document.createElement('button');
+      upvoteBtn.type = 'button';
+      upvoteBtn.textContent =
+        (p.hasUpvoted ? 'Remove upvote' : 'Upvote') + ' (' + p.upvoteCount + ')';
+      upvoteBtn.addEventListener('click', async () => {
+        const res = await fetch('/api/posts/' + p.id + '/upvote', { method: 'POST' });
+        if (res.ok) loadPosts();
+      });
+      wrapper.appendChild(upvoteBtn);
+
+      // Comments
+      const commentsHeader = document.createElement('p');
+      commentsHeader.textContent = 'Comments (' + p.comments.length + '):';
+      wrapper.appendChild(commentsHeader);
+
+      const commentsList = document.createElement('ul');
+      if (p.comments.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'No comments yet.';
+        commentsList.appendChild(li);
+      } else {
+        p.comments.forEach((c) => {
+          const li = document.createElement('li');
+
+          const cAuthor = document.createElement('strong');
+          cAuthor.textContent = c.authorName;
+          li.appendChild(cAuthor);
+          li.appendChild(document.createTextNode(': ' + c.content));
+
+          // Delete comment (comment author only)
+          if (c.isAuthor) {
+            const deleteCommentBtn = document.createElement('button');
+            deleteCommentBtn.type = 'button';
+            deleteCommentBtn.textContent = 'Delete';
+            deleteCommentBtn.addEventListener('click', async () => {
+              if (!confirm('Delete this comment?')) return;
+              const res = await fetch(
+                '/api/posts/' + p.id + '/comments/' + c.id,
+                { method: 'DELETE' }
+              );
+              if (res.ok) {
+                loadPosts();
+              } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.error || 'Could not delete comment');
+              }
+            });
+            li.appendChild(document.createTextNode(' '));
+            li.appendChild(deleteCommentBtn);
+          }
+
+          commentsList.appendChild(li);
+        });
+      }
+      wrapper.appendChild(commentsList);
+
+      // Add comment form
+      const commentForm = document.createElement('form');
+      const commentInput = document.createElement('input');
+      commentInput.type = 'text';
+      commentInput.required = true;
+      commentInput.placeholder = 'Write a comment';
+      commentForm.appendChild(commentInput);
+
+      const commentBtn = document.createElement('button');
+      commentBtn.type = 'submit';
+      commentBtn.textContent = 'Comment';
+      commentForm.appendChild(commentBtn);
+
+      commentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/posts/' + p.id + '/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: commentInput.value })
+        });
+        if (res.ok) {
+          loadPosts();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || 'Could not comment');
+        }
+      });
+      wrapper.appendChild(commentForm);
+
+      wrapper.appendChild(document.createElement('hr'));
+      return wrapper;
+    }
+
+    loadPosts();
   </script>
 </body>
 </html>

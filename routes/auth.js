@@ -13,7 +13,6 @@ router.post('/register', async (req, res) => {
       return res.status(400).send('Username and password are required.');
     }
 
-    // Explicit duplicate check
     const existing = await User.findOne({
       username: username.toLowerCase().trim()
     });

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaderboard</title>
+</head>
+<body>
+  <h1>Leaderboard</h1>
+  <p>
+    <a href="/dashboard">Dashboard</a>
+  </p>
+
+  <p>Total upvotes per user across all of their posts (highest first).</p>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>User</th>
+        <th>Total Upvotes</th>
+        <th>Posts</th>
+      </tr>
+    </thead>
+    <tbody id="rows">
+      <tr><td colspan="4">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    async function load() {
+      const res = await fetch('/api/leaderboard');
+      if (!res.ok) {
+        if (res.status === 401) window.location.href = '/login.html';
+        return;
+      }
+      const data = await res.json();
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = 'No posts have been created yet.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      data.forEach((u, i) => {
+        const tr = document.createElement('tr');
+        [i + 1, u.authorName, u.totalUpvotes, u.postCount].forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    load();
+  </script>
+</body>
+</html>
