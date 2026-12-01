@@ -17,15 +17,11 @@
     <button type="submit">Log out</button>
   </form>
 
-  <hr>
-
   <h2>Create a post</h2>
   <form id="createForm">
     <textarea id="createContent" rows="4" cols="60" required></textarea><br>
     <button type="submit">Post</button>
   </form>
-
-  <hr>
 
   <h2>All posts</h2>
   <div id="posts">Loading...</div>
@@ -85,7 +81,6 @@
     function renderPost(p) {
       const wrapper = document.createElement('div');
 
-      // Author line
       const authorP = document.createElement('p');
       const authorStrong = document.createElement('strong');
       authorStrong.textContent = p.authorName;
@@ -108,7 +103,6 @@
         editTextarea.cols = 60;
         editTextarea.value = p.content;
         editForm.appendChild(editTextarea);
-        editForm.appendChild(document.createElement('br'));
 
         const saveBtn = document.createElement('button');
         saveBtn.type = 'submit';
@@ -167,7 +161,6 @@
         wrapper.appendChild(editForm);
       }
 
-      // Upvote button
       const upvoteBtn = document.createElement('button');
       upvoteBtn.type = 'button';
       upvoteBtn.textContent =
@@ -178,7 +171,6 @@
       });
       wrapper.appendChild(upvoteBtn);
 
-      // Comments
       const commentsHeader = document.createElement('p');
       commentsHeader.textContent = 'Comments (' + p.comments.length + '):';
       wrapper.appendChild(commentsHeader);
@@ -197,7 +189,6 @@
           li.appendChild(cAuthor);
           li.appendChild(document.createTextNode(': ' + c.content));
 
-          // Delete comment (comment author only)
           if (c.isAuthor) {
             const deleteCommentBtn = document.createElement('button');
             deleteCommentBtn.type = 'button';
@@ -224,7 +215,6 @@
       }
       wrapper.appendChild(commentsList);
 
-      // Add comment form
       const commentForm = document.createElement('form');
       const commentInput = document.createElement('input');
       commentInput.type = 'text';
@@ -253,7 +243,6 @@
       });
       wrapper.appendChild(commentForm);
 
-      wrapper.appendChild(document.createElement('hr'));
       return wrapper;
     }
 
