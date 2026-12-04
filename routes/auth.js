@@ -4,7 +4,6 @@ const User = require('../models/User');
 
 const router = express.Router();
 
-// POST /api/register
 router.post('/register', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -29,7 +28,6 @@ router.post('/register', async (req, res) => {
 
     res.redirect('/login.html');
   } catch (err) {
-    // Duplicate key error from the unique index (race condition safety net)
     if (err.code === 11000) {
       return res.status(409).send('Username already taken.');
     }
@@ -38,7 +36,6 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// POST /api/login
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -70,7 +67,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// GET /api/me
 router.get('/me', (req, res) => {
   if (!req.session.userId) {
     return res.status(401).json({ loggedIn: false });
@@ -78,7 +74,6 @@ router.get('/me', (req, res) => {
   res.json({ loggedIn: true, username: req.session.username });
 });
 
-// POST /api/logout
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
     res.redirect('/login.html');

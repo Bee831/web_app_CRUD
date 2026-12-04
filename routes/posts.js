@@ -4,7 +4,6 @@ const Post = require('../models/Post');
 
 const router = express.Router();
 
-// All routes below require a logged-in user
 router.use((req, res, next) => {
   if (!req.session.userId) {
     return res.status(401).json({ error: 'Not logged in' });
@@ -12,7 +11,6 @@ router.use((req, res, next) => {
   next();
 });
 
-// GET /api/posts — all posts, newest first
 router.get('/posts', async (req, res) => {
   try {
     const posts = await Post.find().sort({ createdAt: -1 }).lean();
@@ -44,7 +42,6 @@ router.get('/posts', async (req, res) => {
   }
 });
 
-// POST /api/posts — create a post
 router.post('/posts', async (req, res) => {
   try {
     const { content } = req.body;
@@ -65,7 +62,6 @@ router.post('/posts', async (req, res) => {
   }
 });
 
-// PUT /api/posts/:id — edit (author only)
 router.put('/posts/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -119,7 +115,6 @@ router.delete('/posts/:id', async (req, res) => {
   }
 });
 
-// POST /api/posts/:id/comments — add a comment
 router.post('/posts/:id/comments', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -150,7 +145,6 @@ router.post('/posts/:id/comments', async (req, res) => {
   }
 });
 
-// DELETE /api/posts/:postId/comments/:commentId — delete a comment (comment author only)
 router.delete('/posts/:postId/comments/:commentId', async (req, res) => {
   try {
     if (
@@ -183,7 +177,6 @@ router.delete('/posts/:postId/comments/:commentId', async (req, res) => {
   }
 });
 
-// POST /api/posts/:id/upvote — toggle upvote
 router.post('/posts/:id/upvote', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -214,7 +207,6 @@ router.post('/posts/:id/upvote', async (req, res) => {
   }
 });
 
-// GET /api/leaderboard — total upvotes per user, sorted descending
 router.get('/leaderboard', async (req, res) => {
   try {
     const rows = await Post.aggregate([

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <h1>Dashboard</h1>
@@ -17,11 +18,15 @@
     <button type="submit">Log out</button>
   </form>
 
+  <hr>
+
   <h2>Create a post</h2>
   <form id="createForm">
     <textarea id="createContent" rows="4" cols="60" required></textarea><br>
     <button type="submit">Post</button>
   </form>
+
+  <hr>
 
   <h2>All posts</h2>
   <div id="posts">Loading...</div>
@@ -71,7 +76,7 @@
       postsEl.innerHTML = '';
 
       if (posts.length === 0) {
-        postsEl.textContent = 'No posts yet.';
+        postsEl.textContent = 'No posts yet. Be the first to post!';
         return;
       }
 
@@ -86,7 +91,7 @@
       authorStrong.textContent = p.authorName;
       authorP.appendChild(authorStrong);
       authorP.appendChild(
-        document.createTextNode(' - ' + new Date(p.createdAt).toLocaleString())
+        document.createTextNode(' — ' + new Date(p.createdAt).toLocaleString())
       );
       wrapper.appendChild(authorP);
 
@@ -103,6 +108,7 @@
         editTextarea.cols = 60;
         editTextarea.value = p.content;
         editForm.appendChild(editTextarea);
+        editForm.appendChild(document.createElement('br'));
 
         const saveBtn = document.createElement('button');
         saveBtn.type = 'submit';
@@ -206,7 +212,6 @@
                 alert(err.error || 'Could not delete comment');
               }
             });
-            li.appendChild(document.createTextNode(' '));
             li.appendChild(deleteCommentBtn);
           }
 
@@ -243,6 +248,7 @@
       });
       wrapper.appendChild(commentForm);
 
+      wrapper.appendChild(document.createElement('hr'));
       return wrapper;
     }
 

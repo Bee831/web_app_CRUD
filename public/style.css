@@ -1,0 +1,153 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #131313;
+    color: #d4d4d4;
+    font-family: Arial;
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+h1 {
+    color: hsl(22, 72%, 56%);
+    font-size: 26px;
+    margin: 0 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e07a3e;
+}
+
+h2 {
+    color: #e07a3e;
+    font-size: 18px;
+    margin: 25px 0 10px;
+}
+
+a {
+    color: #e07a3e;
+}
+
+a:hover {
+    color: #ffa060;
+    text-decoration: underline;
+}
+
+/* forms */
+
+label {
+    display: block;
+    color: #b5b5b5;
+    margin: 10px 0;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+    background: #1d1d1d;
+    color: #eee;
+    border: 1px solid #383838;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 240px;
+}
+
+label > input {
+    margin-left: 8px;
+}
+
+form > input[type="text"] {
+    width: 360px;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: #e07a3e;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    margin: 6px 0;
+}
+
+button {
+    background: #e07a3e;
+    color: #131313;
+    border: none;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
+}
+
+button:hover {
+    background: #f09050;
+}
+
+button:active {
+    background: #c25f28;
+}
+
+
+hr {
+    border: none;
+    border-top: 1px solid #2a2a2a;
+    margin: 25px 0;
+}
+
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 10px;
+}
+
+table th {
+    background: #1d1d1d;
+    color: #e07a3e;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #383838;
+}
+
+table td {
+    padding: 8px 10px;
+    border: 1px solid #2a2a2a;
+}
+
+table tr:nth-child(even) td {
+    background: #181818;
+}
+
+ul {
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 4px;
+}
+
+li button {
+    font-size: 11px;
+    padding: 2px 8px;
+    margin-left: 6px;
+}
+
+#status {
+    color: #888;
+    font-style: italic;
+    margin: 5px 0;
+}
